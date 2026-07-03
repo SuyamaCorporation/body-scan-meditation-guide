@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ボディスキャン 瞑想 ガイド</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body { background: #0f172a; }
+  .body-part { transition: fill 0.8s ease, opacity 0.8s; }
+  .highlight { fill: #818cf8 !important; filter: drop-shadow(0 0 8px #818cf8); }
+  @keyframes breathe { 0%,100%{transform:scale(1)} 50%{transform:scale(1.03)} }
+  .breathing { animation: breathe 4s ease-in-out infinite; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+  .fade-in { animation: fadeIn 0.5s ease forwards; }
+  .progress-bar-inner { transition: width 1s linear; }
+</style>
+</head>
+<body class="text-gray-100 min-h-screen">
+<div class="max-w-lg mx-auto px-4 py-6">
+  <h1 class="text-2xl font-bold text-center text-indigo-300 mb-1">🧘 ボディスキャン 瞑想</h1>
+  <p class="text-center text-gray-400 text-sm mb-5">足先から頭頂まで、意識を順番に向けていきましょう</p>
+
+  <!-- セッション前 -->
+  <div id="section-start">
+    <div class="bg-gray-800 rounded-2xl p-5 mb-4">
+      <h2 class="font-bold text-indigo-300 mb-4 text-center">コース選択</h2>
+      <div class="grid grid-cols-3 gap-3 mb-4">
+        <button onclick="selectCourse(5)" id="c-5" class="course-btn py-4 rounded-xl bg-indigo-900 hover:bg-indigo-700 text-center border-2 border-indigo-600 transition-all">
+          <div class="text-2xl font-black text-indigo-300">5</div>
+          <div class="text-xs text-gray-400">分</div>
+          <div class="text-xs text-gray-500 mt-1">入門</div>
+        </button>
+        <button onclick="selectCourse(10)" id="c-10" class="course-btn py-4 rounded-xl bg-gray-700 hover:bg-indigo-700 text-center border-2 border-transparent transition-all">
+          <div class="text-2xl font-black text-indigo-300">10</div>
+          <div class="text-xs text-gray-400">分</div>
+          <div class="text-xs text-gray-500 mt-1">標準</div>
+        </button>
+        <button onclick="selectCourse(20)" id="c-20" class="course-btn py-4 rounded-xl bg-gray-700 hover:bg-indigo-700 text-center border-2 border-transparent transition-all">
+          <div class="text-2xl font-black text-indigo-300">20</div>
+          <div class="text-xs text-gray-400">分</div>
+          <div class="text-xs text-gray-500 mt-1">深め</div>
+        </button>
+      </div>
+      <div class="text-center text-xs text-gray-400 mb-3">
+        選択中: <span id="course-desc">5分（7部位 × 各42秒）</span>
+      </div>
+      <button onclick="startSession()" class="w-full py-3 bg-indigo-600 hover:bg-indigo-500 rounded-xl font-bold text-lg transition-colors">
+        🌙 セッション開始
+      </button>
+    </div>
+
+    <!-- 統計 -->
+    <div class="bg-gray-800 rounded-2xl p-4">
+      <h2 class="font-bold text-gray-300 mb-3">📊 実践記録</h2>
+      <div class="grid grid-cols-2 gap-3 mb-3">
+        <div class="text-center bg-gray-700 rounded-lg p-3">
+          <div class="text-2xl font-black text-indigo-300" id="stat-count">0</div>
+          <div class="text-xs text-gray-400">累積セッション数</div>
+        </div>
+        <div class="text-center bg-gray-700 rounded-lg p-3">
+          <div class="text-2xl font-black text-purple-300" id="stat-avg">-</div>
+          <div class="text-xs text-gray-400">平均心地よさ</div>
+        </div>
+      </div>
+      <div id="recent-sessions" class="space-y-1 text-xs text-gray-400"></div>
+    </div>
+  </div>
+
+  <!-- セッション中 -->
+  <div id="section-session" class="hidden">
+    <!-- プログレス -->
+    <div class="bg-gray-800 rounded-xl p-3 mb-3">
+      <div class="flex justify-between text-xs text-gray-400 mb-1">
+        <span>進行: <span id="part-idx">1</span>/<span id="part-total">7</span></span>
+        <span id="session-time">00:00</span>
+      </div>
+      <div class="w-full bg-gray-700 rounded-full h-2">
+        <div id="progress-bar" class="progress-bar-inner bg-indigo-500 rounded-full h-2" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="flex gap-3 mb-3">
+      <!-- 人体シルエットSVG -->
+      <div class="w-36 shrink-0 flex items-center justify-center">
+        <svg viewBox="0 0 80 200" class="w-full breathing" aria-label="身体シルエット">
+          <!-- 頭 -->
+          <ellipse id="svg-頭頂" class="body-part" cx="40" cy="14" rx="12" ry="14" fill="#334155"/>
+          <!-- 首 -->
+          <rect id="svg-首" class="body-part" x="35" y="26" width="10" height="10" rx="3" fill="#334155"/>
+          <!-- 肩・腕 -->
+          <rect id="svg-肩" class="body-part" x="16" y="35" width="48" height="14" rx="5" fill="#334155"/>
+          <rect id="svg-腕" class="body-part" x="14" y="48" width="10" height="40" rx="5" fill="#2d3748"/>
+          <rect id="svg-腕2" class="body-part" x="56" y="48" width="10" height="40" rx="5" fill="#2d3748"/>
+          <!-- 胸 -->
+          <rect id="svg-胸" class="body-part" x="25" y="48" width="30" height="28" rx="4" fill="#334155"/>
+          <!-- 腹 -->
+          <rect id="svg-腹" class="body-part" x="25" y="75" width="30" height="22" rx="4" fill="#334155"/>
+          <!-- 腰 -->
+          <rect id="svg-腰" class="body-part" x="24" y="96" width="32" height="14" rx="4" fill="#334155"/>
+          <!-- 太もも -->
+          <rect id="svg-太もも" class="body-part" x="25" y="109" width="12" height="30" rx="4" fill="#334155"/>
+          <rect id="svg-太もも2" class="body-part" x="43" y="109" width="12" height="30" rx="4" fill="#334155"/>
+          <!-- 膝 -->
+          <rect id="svg-膝" class="body-part" x="25" y="138" width="12" height="12" rx="3" fill="#2d3748"/>
+          <rect id="svg-膝2" class="body-part" x="43" y="138" width="12" height="12" rx="3" fill="#2d3748"/>
+          <!-- ふくらはぎ -->
+          <rect id="svg-ふくらはぎ" class="body-part" x="25" y="149" width="12" height="28" rx="4" fill="#334155"/>
+          <rect id="svg-ふくらはぎ2" class="body-part" x="43" y="149" width="12" height="28" rx="4" fill="#334155"/>
+          <!-- 足首・足指 -->
+          <rect id="svg-足首" class="body-part" x="23" y="176" width="16" height="10" rx="3" fill="#2d3748"/>
+          <rect id="svg-足首2" class="body-part" x="41" y="176" width="16" height="10" rx="3" fill="#2d3748"/>
+          <rect id="svg-足指" class="body-part" x="21" y="185" width="20" height="8" rx="3" fill="#334155"/>
+          <rect id="svg-足指2" class="body-part" x="39" y="185" width="20" height="8" rx="3" fill="#334155"/>
+        </svg>
+      </div>
+
+      <!-- ガイドテキスト -->
+      <div class="flex-1">
+        <div class="bg-gray-800 rounded-xl p-4 h-full min-h-48 flex flex-col justify-between">
+          <div>
+            <div class="text-xs text-indigo-400 font-bold mb-1" id="current-part-name">足指</div>
+            <div id="guide-text" class="text-sm text-gray-200 leading-relaxed fade-in"></div>
+          </div>
+          <div class="mt-3">
+            <div class="text-center text-4xl font-black text-white" id="countdown-main">0</div>
+            <div class="text-xs text-gray-500 text-center">秒</div>
+            <div class="w-full bg-gray-700 rounded-full h-1 mt-1.5">
+              <div id="part-progress" class="bg-indigo-400 rounded-full h-1 transition-all duration-1000" style="width:100%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex gap-3">
+      <button onclick="togglePause()" id="pause-btn" class="flex-1 py-2.5 bg-indigo-800 hover:bg-indigo-700 rounded-xl font-bold text-sm">⏸ 一時停止</button>
+      <button onclick="stopSession()" class="py-2.5 px-5 bg-gray-700 hover:bg-gray-600 rounded-xl font-bold text-sm">⏹ 終了</button>
+    </div>
+  </div>
+
+  <!-- セッション後フィードバック -->
+  <div id="section-feedback" class="hidden">
+    <div class="bg-gray-800 rounded-2xl p-6 text-center">
+      <div class="text-4xl mb-3">✨</div>
+      <h2 class="text-xl font-bold text-indigo-300 mb-1">セッション完了</h2>
+      <div class="text-gray-400 text-sm mb-5">お疲れさまでした。ゆっくり意識を戻しましょう。</div>
+
+      <div class="mb-5">
+        <div class="text-sm font-bold text-gray-300 mb-2">心地よさ（1〜10）</div>
+        <div class="flex items-center gap-3">
+          <span class="text-xs text-gray-500">1</span>
+          <input type="range" min="1" max="10" value="7" id="comfort-score" oninput="document.getElementById('comfort-val').textContent=this.value"
+            class="flex-1 accent-indigo-400" aria-label="心地よさスコア">
+          <span class="text-xs text-gray-500">10</span>
+          <span id="comfort-val" class="text-xl font-black text-indigo-300 w-5">7</span>
+        </div>
+      </div>
+
+      <div class="mb-5 text-left">
+        <label class="block text-sm font-bold text-gray-300 mb-1" for="memo">気づきメモ（任意）</label>
+        <textarea id="memo" rows="3" placeholder="このセッションで気づいたこと、感じたことを記録..."
+          class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-sm text-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-400 resize-none"></textarea>
+      </div>
+
+      <button onclick="saveFeedback()" class="w-full py-3 bg-indigo-600 hover:bg-indigo-500 rounded-xl font-bold text-white">記録して終了</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const LS_KEY = 'body_scan_v1';
+let sessions = JSON.parse(localStorage.getItem(LS_KEY) || '[]');
+
+// 部位データ
+const ALL_PARTS = [
+  { name: '足指', svgIds: ['svg-足指','svg-足指2'],
+    guide: '足の指に意識を向けましょう。10本の指先の感覚を一本ずつ確認します。冷たさ、暖かさ、重さ、何を感じますか？ただ観察するだけで大丈夫です。' },
+  { name: '足裏', svgIds: ['svg-足首','svg-足首2'],
+    guide: '足裏全体に意識を移しましょう。土踏まずの湾曲、かかとの重み。地面に接している感覚、もしくは宙に浮いている感覚。ただ感じるままに。' },
+  { name: 'ふくらはぎ', svgIds: ['svg-ふくらはぎ','svg-ふくらはぎ2'],
+    guide: 'ふくらはぎの筋肉に注意を向けます。日中の疲れが蓄積しているかもしれません。緊張があれば、次の息を吐くときに少しゆるんでいくと感じてみましょう。' },
+  { name: '膝', svgIds: ['svg-膝','svg-膝2'],
+    guide: '両方の膝関節を感じます。膝の前側、裏側、内側。特に力を入れる必要はありません。あるがままの感覚を観察してください。' },
+  { name: '太もも', svgIds: ['svg-太もも','svg-太もも2'],
+    guide: '太ももの大きな筋肉グループに意識を移します。大腿部の重さ、床やマットが支えてくれている感覚。体の重みを完全に手放してみましょう。' },
+  { name: '腹', svgIds: ['svg-腹'],
+    guide: 'お腹に手を当てるように意識を向けます。呼吸とともにお腹が上下しているのを感じてみましょう。吸うとき膨らみ、吐くとき縮む。自然なリズムに任せて。' },
+  { name: '胸', svgIds: ['svg-胸'],
+    guide: '胸に意識を向けます。心臓の鼓動を感じますか？肺が呼吸のたびに広がり、縮む感覚。胸の中心から温かさが広がるイメージを持ってみてください。' },
+  { name: '肩', svgIds: ['svg-肩'],
+    guide: '両肩の感覚を確認します。緊張や重さはありますか？肩をすくめているなら、ゆっくり息を吐きながら降ろしていきましょう。肩周りの筋肉が柔らかくなっていきます。' },
+  { name: '腕', svgIds: ['svg-腕','svg-腕2'],
+    guide: '両腕全体—上腕、肘、前腕、手首まで意識を流します。指先まで血液が循環しているのを感じてみましょう。温かさや脈動を感じる人もいます。' },
+  { name: '首', svgIds: ['svg-首'],
+    guide: '首に注意を向けます。頭を支えている頸椎と筋肉。緊張のポイントはどこでしょうか？力を抜いて、首の後ろ側がゆっくりゆるんでいくと感じてみましょう。' },
+  { name: '顔', svgIds: [],
+    guide: '顔の筋肉全体を感じます。眉間に力が入っていませんか？顎を噛み締めていませんか？舌が上顎についていれば、リラックスして下に落とします。' },
+  { name: '頭頂', svgIds: ['svg-頭頂'],
+    guide: '意識が頭頂に到達しました。頭皮の感覚、頭全体の重さと軽さ。ここで全身を一度に感じてみましょう。足先から頭頂まで、体全体が静かに休んでいます。' },
+];
+
+// コース設定
+const COURSES = {
+  5: { parts: ALL_PARTS.filter((_,i)=>[0,2,4,5,6,7,11].includes(i)), secPerPart: 42 },
+  10: { parts: ALL_PARTS.filter((_,i)=>[0,1,2,4,5,6,7,8,9,11].includes(i)), secPerPart: 60 },
+  20: { parts: ALL_PARTS, secPerPart: 100 },
+};
+
+let selectedCourse = 5;
+let session = { parts: [], idx: 0, remaining: 0, running: false, interval: null, elapsed: 0 };
+let sessionTimer = null;
+
+function selectCourse(min) {
+  selectedCourse = min;
+  document.querySelectorAll('.course-btn').forEach(b=>{
+    b.className = 'course-btn py-4 rounded-xl bg-gray-700 hover:bg-indigo-700 text-center border-2 border-transparent transition-all';
+  });
+  const sel = document.getElementById('c-'+min);
+  sel.className = 'course-btn py-4 rounded-xl bg-indigo-900 hover:bg-indigo-700 text-center border-2 border-indigo-600 transition-all';
+  const c = COURSES[min];
+  document.getElementById('course-desc').textContent = `${min}分（${c.parts.length}部位 × 各${c.secPerPart}秒）`;
+}
+
+function startSession() {
+  const course = COURSES[selectedCourse];
+  session = { parts: course.parts, secPerPart: course.secPerPart, idx: 0, remaining: course.secPerPart, running: true, elapsed: 0 };
+  document.getElementById('section-start').classList.add('hidden');
+  document.getElementById('section-session').classList.remove('hidden');
+  document.getElementById('section-feedback').classList.add('hidden');
+  document.getElementById('part-total').textContent = session.parts.length;
+  updateSessionDisplay();
+  startTick();
+}
+
+function startTick() {
+  if (session.interval) clearInterval(session.interval);
+  session.interval = setInterval(()=>{
+    if (!session.running) return;
+    session.remaining--;
+    session.elapsed++;
+    updateSessionDisplay();
+    if (session.remaining <= 0) {
+      if (session.idx < session.parts.length - 1) {
+        session.idx++;
+        session.remaining = session.secPerPart;
+        updateSessionDisplay();
+      } else {
+        finishSession();
+      }
+    }
+  }, 1000);
+}
+
+function updateSessionDisplay() {
+  const part = session.parts[session.idx];
+  const total = session.parts.length * session.secPerPart;
+  const done = session.idx * session.secPerPart + (session.secPerPart - session.remaining);
+
+  document.getElementById('part-idx').textContent = session.idx + 1;
+  document.getElementById('countdown-main').textContent = session.remaining;
+  const pct = (done/total)*100;
+  document.getElementById('progress-bar').style.width = pct+'%';
+  const partPct = (session.remaining/session.secPerPart)*100;
+  document.getElementById('part-progress').style.width = partPct+'%';
+
+  // 経過時間
+  const m=Math.floor(session.elapsed/60), s=session.elapsed%60;
+  document.getElementById('session-time').textContent = `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+
+  // ガイドテキスト更新（部位変更時のみ）
+  const nameEl = document.getElementById('current-part-name');
+  if (nameEl.textContent !== part.name) {
+    nameEl.textContent = part.name;
+    const gtEl = document.getElementById('guide-text');
+    gtEl.classList.remove('fade-in');
+    void gtEl.offsetWidth;
+    gtEl.textContent = part.guide;
+    gtEl.classList.add('fade-in');
+    highlightSVG(part.svgIds);
+  }
+}
+
+function highlightSVG(ids) {
+  // 全部位をリセット
+  document.querySelectorAll('.body-part').forEach(el=>{
+    el.classList.remove('highlight');
+  });
+  ids.forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.classList.add('highlight');
+  });
+}
+
+function togglePause() {
+  session.running = !session.running;
+  document.getElementById('pause-btn').textContent = session.running ? '⏸ 一時停止' : '▶ 再開';
+}
+
+function stopSession() {
+  clearInterval(session.interval);
+  session.running = false;
+  document.getElementById('section-session').classList.add('hidden');
+  document.getElementById('section-start').classList.remove('hidden');
+  document.querySelectorAll('.body-part').forEach(el=>el.classList.remove('highlight'));
+}
+
+function finishSession() {
+  clearInterval(session.interval);
+  session.running = false;
+  document.getElementById('section-session').classList.add('hidden');
+  document.getElementById('section-feedback').classList.remove('hidden');
+}
+
+function saveFeedback() {
+  const score = parseInt(document.getElementById('comfort-score').value);
+  const memo = document.getElementById('memo').value;
+  const entry = {
+    date: new Date().toLocaleDateString('ja-JP'),
+    course: selectedCourse,
+    score, memo
+  };
+  sessions.push(entry);
+  if (sessions.length > 100) sessions = sessions.slice(-100);
+  localStorage.setItem(LS_KEY, JSON.stringify(sessions));
+  document.getElementById('section-feedback').classList.add('hidden');
+  document.getElementById('section-start').classList.remove('hidden');
+  document.getElementById('memo').value = '';
+  renderStats();
+}
+
+function renderStats() {
+  document.getElementById('stat-count').textContent = sessions.length;
+  if (sessions.length > 0) {
+    const avg = sessions.reduce((s,x)=>s+x.score,0)/sessions.length;
+    document.getElementById('stat-avg').textContent = avg.toFixed(1);
+  }
+  const recent = document.getElementById('recent-sessions');
+  recent.innerHTML = '';
+  sessions.slice(-5).reverse().forEach(s=>{
+    const div = document.createElement('div');
+    div.className = 'flex justify-between items-center py-0.5';
+    div.innerHTML = `
+      <span>${s.date} ${s.course}分コース</span>
+      <span class="text-indigo-300 font-bold">心地よさ: ${s.score}/10</span>
+    `;
+    recent.appendChild(div);
+  });
+}
+
+selectCourse(5);
+renderStats();
+</script>
+</body>
+</html>
